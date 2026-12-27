@@ -65,7 +65,7 @@ func create_lobby(address: String, data: Dictionary = {}) -> NohubResult.Lobby:
 	if response.is_success():
 		return NohubResult.Lobby.of_value(_command_to_lobby(response))
 	else:
-		return _command_to_error(response)
+		return _command_to_error(response, NohubResult.Lobby.new())
 
 ## Query a lobby by ID
 ## [br][br]
@@ -80,7 +80,7 @@ func get_lobby(id: String, properties: Array[String] = []) -> NohubResult.Lobby:
 	if response.is_success():
 		return NohubResult.Lobby.of_value(_command_to_lobby(response))
 	else:
-		return _command_to_error(response)
+		return _command_to_error(response, NohubResult.Lobby.new())
 
 ## List lobbies by ID
 ## [br][br]
@@ -96,7 +96,7 @@ func list_lobbies(properties: Array[String] = []) -> NohubResult.LobbyList:
 		var cmd := await xchg.read()
 
 		if cmd.is_error():
-			return _command_to_error(cmd)
+			return _command_to_error(cmd, NohubResult.LobbyList.new())
 		if not cmd.is_stream_chunk():
 			continue
 
@@ -126,7 +126,7 @@ func join_lobby(lobby_id: String) -> NohubResult.Address:
 	if response.is_success():
 		return NohubResult.Address.of_value(response.params[0])
 	else:
-		return _command_to_error(response)
+		return _command_to_error(response, NohubResult.Address.new())
 
 ## Lock the lobby, preventing others from joining
 ## [br][br]
@@ -202,8 +202,8 @@ func _command_to_lobby(command: TrimsockCommand) -> NohubLobby:
 
 	return lobby
 
-func _command_to_error(command: TrimsockCommand) -> NohubResult:
+func _command_to_error(command: TrimsockCommand, result: NohubResult = null) -> NohubResult:
 	if command.is_error() and command.params.size() >= 2:
-		return NohubResult.of_error(command.params[0], command.params[1])
+		return NohubResult.of_error(command.params[0], command.params[1], result)
 	else:
-		return NohubResult.of_error(command.name, "")
+		return NohubResult.of_error(command.name, "", result)

@@ -92,9 +92,10 @@ var _value: Variant
 var _error: ErrorData
 
 
-## Construct an error result
-static func of_error(error: String, message: String) -> NohubResult:
-	var result := NohubResult.new()
+## Construct an error result, optionally initializing a specialized result.
+static func of_error(error: String, message: String, result: NohubResult = null) -> NohubResult:
+	if result == null:
+		result = NohubResult.new()
 	result._is_success = false
 	result._error = ErrorData.new(error, message)
 	return result
